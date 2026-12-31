@@ -42,10 +42,11 @@ To write or fix a script with an assistant: open the script in the Scripts panel
 |---|---|
 | `option(...)` | Declares a setting shown in the panel: name = option(default=14, type=number\|color\|checkbox\|text\|list\|range, label="...", min=, max=, step=, options=[...]). |
 | `source(x, ...)` | Reads x over a set of markets: source(vbuy, type=spot\|perp, exchange=BINANCE, quote=USDT). Several values in one filter: exchange=BINANCE+BYBIT. Without source, x reads over the flow column's ALL VENUES markets. |
-| `askdepth(usd) / biddepth(usd)` | The price at which usd dollars of the order book are passed going out from the candle's close: askdepth up through the asks, biddepth down through the bids, over every book the heat map adds up (source(askdepth(x), exchange=BINANCE) reads some of them). Each candle's book is the one the page recorded at its close: its last minute (a minute is the mean of the samples taken in it), or the latest minute recorded inside the candle where its last was not (never another candle's); the candle under way reads its minute under way. Each recorded bin's dollars are spread evenly over its prices. The close for 0; NaN for a size that is not a number or below 0, where no book of the set was recorded for the candle (before the recording, which reaches a day back in a browser and a week on a server, or more than 1,000 candles back), and where the books hold less than usd on that side. askdepth(x) - close is how far a market buy of x dollars would have moved the price had the book stood still. A server from before reads each candle's book averaged over the candle instead (depthatclose() is false there): a price a candle with a move in it went through held bids part of the time and asks the rest, so the side the price came from reads thin; depthabove and depthbelow do not have that. A call walks the book's bins out to the size: a few steps for most sizes, more for one far into the book. |
-| `depthabove(usd) / depthbelow(usd)` | As askdepth and biddepth, over every dollar recorded at each price, bids and asks alike: the price at which usd dollars of the book are passed going up (down) from the close. At a candle's close nearly the same as askdepth (biddepth): they differ in the bin that holds the close, and where the price moved within the last minute, whose prices held some of the other side's orders too. Where the books are averages over the candle (a server from before), the band that reads the book's usual depth instead of a side the averaging thinned. |
+| `askdepth(usd) / biddepth(usd)` | The price at which usd dollars of the order book are passed going out from the candle's close: askdepth up through the asks, biddepth down through the bids, over every book the heat map adds up (source(askdepth(x), exchange=BINANCE) reads some of them). Each candle's book is the one the page recorded at its close: its last minute (a minute is the mean of the samples taken in it), or the latest minute recorded inside the candle where its last was not (never another candle's); the candle under way reads its minute under way. Each recorded bin's dollars are spread evenly over its prices. The close for 0; NaN for a size that is not a number or below 0, where no book of the set was recorded for the candle (before the recording, which reaches a day back in a browser and a week on a server, or more than 1,000 candles back), and where the books hold less than usd on that side. askdepth(x) - close is how far a market buy of x dollars would have moved the price had the book stood still. A server from before averages the book over the candle (depthatclose() is false); depthabove and depthbelow do not. |
+| `depthabove(usd) / depthbelow(usd)` | As askdepth and biddepth, over every dollar recorded at each price, bids and asks alike: the price at which usd dollars of the book are passed going up (down) from the close. Nearly the same as askdepth at a candle's close; it differs in the bin holding the close and where the price moved in the last minute, holding both sides' orders. |
 | `depthatclose()` | Whether the books read at this candle are their books at its close (true), as the page and an up-to-date server record them, or averages over the candle (false: a server from before); NaN where no book of the set has depth for the candle. It says how the book was sampled, not how fresh it is: where a candle's last minute was not recorded, its latest recorded minute stands in. The Depth bands example reads askdepth and biddepth where it is true, depthabove and depthbelow where not. |
 | `depthbooks()` | How many order books of the set read (see askdepth) have their depth recorded for the candle: 0 where none was. |
+| `table(rows, columns=, title=, x=, y=, width=, collapsed=)` | Draws a table on the chart: rows is an array of rows (arrays of cells or objects read by column names), columns optional headers, title a heading; x/y are fractions (0 top-left, default 0.02/0.03), width 120-640 px (default 260), collapsed hides the body. At most 4 tables, 100 rows and 8 columns each. Drag its header, resize from the corner, fold from its header button; kept per device. |
 | `alert(text, sound=, when=)` | An alert: the page lists text and makes a sound, through its Sounds switch (off: nothing happens) and the cap on how many alerts come at once. Only the candle under way and the last closed one alert; each call alerts once a candle, never for what was already there when the script started, and one call at most every 20 s. sound is chime (the default), rise, fall, tick or none (listed, silent). when=bar (the default) alerts as soon as the call runs in the candle; when=close once the candle has closed with the call made. A replay never alerts. |
 | `nz(x, y)` | x, or y (default 0) when x is NaN, undefined or null. |
 | `na(x)` | Whether x is NaN, undefined or null. |
@@ -399,6 +400,45 @@ if (renderer.length == 1) {
  while (i < 500) { box(i, 1, i + 1, 2)
  i++ }
 }
+```
+
+### bad-table
+
+A table needs rows: table(rows, columns=...) or table({rows, columns, ...}). Met while the script runs, at the candle where it happens.
+
+Meets it:
+
+```js
+table(1)
+```
+
+Put right:
+
+```js
+table([["a", "b"], [1, 2]])
+```
+
+### too-many-tables
+
+Too many tables: at most 4. Met while the script runs, at the candle where it happens. A script draws at most 4 tables; the next table(...) place stops it, naming its line.
+
+Meets it:
+
+```js
+table([["0"]])
+table([["1"]])
+table([["2"]])
+table([["3"]])
+table([["4"]])
+```
+
+Put right:
+
+```js
+table([["0"]])
+table([["1"]])
+table([["2"]])
+table([["3"]])
 ```
 
 ### unknown-name

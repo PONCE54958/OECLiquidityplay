@@ -84,11 +84,11 @@
   },
   {
    "name": "askdepth(usd) / biddepth(usd)",
-   "is": "The price at which usd dollars of the order book are passed going out from the candle's close: askdepth up through the asks, biddepth down through the bids, over every book the heat map adds up (source(askdepth(x), exchange=BINANCE) reads some of them). Each candle's book is the one the page recorded at its close: its last minute (a minute is the mean of the samples taken in it), or the latest minute recorded inside the candle where its last was not (never another candle's); the candle under way reads its minute under way. Each recorded bin's dollars are spread evenly over its prices. The close for 0; NaN for a size that is not a number or below 0, where no book of the set was recorded for the candle (before the recording, which reaches a day back in a browser and a week on a server, or more than 1,000 candles back), and where the books hold less than usd on that side. askdepth(x) - close is how far a market buy of x dollars would have moved the price had the book stood still. A server from before reads each candle's book averaged over the candle instead (depthatclose() is false there): a price a candle with a move in it went through held bids part of the time and asks the rest, so the side the price came from reads thin; depthabove and depthbelow do not have that. A call walks the book's bins out to the size: a few steps for most sizes, more for one far into the book."
+   "is": "The price at which usd dollars of the order book are passed going out from the candle's close: askdepth up through the asks, biddepth down through the bids, over every book the heat map adds up (source(askdepth(x), exchange=BINANCE) reads some of them). Each candle's book is the one the page recorded at its close: its last minute (a minute is the mean of the samples taken in it), or the latest minute recorded inside the candle where its last was not (never another candle's); the candle under way reads its minute under way. Each recorded bin's dollars are spread evenly over its prices. The close for 0; NaN for a size that is not a number or below 0, where no book of the set was recorded for the candle (before the recording, which reaches a day back in a browser and a week on a server, or more than 1,000 candles back), and where the books hold less than usd on that side. askdepth(x) - close is how far a market buy of x dollars would have moved the price had the book stood still. A server from before averages the book over the candle (depthatclose() is false); depthabove and depthbelow do not."
   },
   {
    "name": "depthabove(usd) / depthbelow(usd)",
-   "is": "As askdepth and biddepth, over every dollar recorded at each price, bids and asks alike: the price at which usd dollars of the book are passed going up (down) from the close. At a candle's close nearly the same as askdepth (biddepth): they differ in the bin that holds the close, and where the price moved within the last minute, whose prices held some of the other side's orders too. Where the books are averages over the candle (a server from before), the band that reads the book's usual depth instead of a side the averaging thinned."
+   "is": "As askdepth and biddepth, over every dollar recorded at each price, bids and asks alike: the price at which usd dollars of the book are passed going up (down) from the close. Nearly the same as askdepth at a candle's close; it differs in the bin holding the close and where the price moved in the last minute, holding both sides' orders."
   },
   {
    "name": "depthatclose()",
@@ -97,6 +97,10 @@
   {
    "name": "depthbooks()",
    "is": "How many order books of the set read (see askdepth) have their depth recorded for the candle: 0 where none was."
+  },
+  {
+   "name": "table(rows, columns=, title=, x=, y=, width=, collapsed=)",
+   "is": "Draws a table on the chart: rows is an array of rows (arrays of cells or objects read by column names), columns optional headers, title a heading; x/y are fractions (0 top-left, default 0.02/0.03), width 120-640 px (default 260), collapsed hides the body. At most 4 tables, 100 rows and 8 columns each. Drag its header, resize from the corner, fold from its header button; kept per device."
   },
   {
    "name": "alert(text, sound=, when=)",
@@ -531,6 +535,9 @@
   "characters": 60000,
   "plots": 64,
   "marketSets": 24,
+  "tables": 4,
+  "tableRows": 100,
+  "tableColumns": 8,
   "stepsPerCandle": 40000,
   "runMilliseconds": 2500,
   "fullRunMilliseconds": 10000,
@@ -646,6 +653,21 @@
    "note": "Met while the run goes: the boxes drawn before it stay on the chart, and it stops at the box past 500, naming its line.",
    "wrong": "if (renderer.length == 1) {\n var i = 0\n while (i <= 500) { box(i, 1, i + 1, 2)\n i++ }\n}",
    "right": "if (renderer.length == 1) {\n var i = 0\n while (i < 500) { box(i, 1, i + 1, 2)\n i++ }\n}"
+  },
+  {
+   "code": "bad-table",
+   "message": "A table needs rows: table(rows, columns=...) or table({rows, columns, ...}).",
+   "when": "running",
+   "wrong": "table(1)",
+   "right": "table([[\"a\", \"b\"], [1, 2]])"
+  },
+  {
+   "code": "too-many-tables",
+   "message": "Too many tables: at most 4.",
+   "when": "running",
+   "note": "A script draws at most 4 tables; the next table(...) place stops it, naming its line.",
+   "wrong": "table([[\"0\"]])\ntable([[\"1\"]])\ntable([[\"2\"]])\ntable([[\"3\"]])\ntable([[\"4\"]])",
+   "right": "table([[\"0\"]])\ntable([[\"1\"]])\ntable([[\"2\"]])\ntable([[\"3\"]])"
   },
   {
    "code": "unknown-name",
